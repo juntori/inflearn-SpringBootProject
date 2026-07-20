@@ -1,5 +1,7 @@
 package com.example.crud.schedule.service;
 
+import com.example.crud.global.exception.ScheduleNotFoundException;
+import com.example.crud.global.exception.UserNotFoundException;
 import com.example.crud.schedule.dto.*;
 import com.example.crud.schedule.entity.Schedule;
 import com.example.crud.schedule.repository.ScheduleRepository;
@@ -21,7 +23,7 @@ public class ScheduleService {
     @Transactional
     public ScheduleCreateResponse create(Long userId, ScheduleCreateRequest request) {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+                () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
         Schedule schedule = new Schedule(request.getTitle(), request.getContent(), user);
         scheduleRepository.save(schedule);
@@ -37,7 +39,7 @@ public class ScheduleService {
     @Transactional(readOnly = true)
     public List<ScheduleGetResponse> getAll(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+                () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
 
         List<Schedule> schedules = scheduleRepository.findAllByUser(user);
@@ -54,7 +56,7 @@ public class ScheduleService {
     @Transactional(readOnly = true)
     public ScheduleGetResponse getOne(Long scheduleId) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
-                () -> new IllegalArgumentException("없는 일정입니다")
+                () -> new ScheduleNotFoundException("없는 일정입니다")
         );
         return new ScheduleGetResponse(
                 schedule.getId(),
@@ -68,7 +70,7 @@ public class ScheduleService {
     @Transactional
     public ScheduleUpdateResponse update(Long scheduleId, ScheduleUpdateRequest request) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
-                () -> new IllegalArgumentException("없는 일정입니다.")
+                () -> new ScheduleNotFoundException("없는 일정입니다.")
         );
         schedule.update(request.getTitle(), request.getContent());
         return new ScheduleUpdateResponse(
@@ -84,7 +86,7 @@ public class ScheduleService {
     public void delete(Long scheduleId) {
         boolean existence = scheduleRepository.existsById(scheduleId);
         if (!existence){
-            throw new IllegalArgumentException("없는 일정입니다.");
+            throw new ScheduleNotFoundException("없는 일정입니다.");
         }
         scheduleRepository.deleteById(scheduleId);
     }

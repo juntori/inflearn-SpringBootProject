@@ -2,6 +2,7 @@ package com.example.crud.schedule.controller;
 
 import com.example.crud.schedule.dto.*;
 import com.example.crud.schedule.service.ScheduleService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,7 @@ public class ScheduleController {
     @PostMapping("/users/{userId}/schedules")
     public ResponseEntity<ScheduleCreateResponse> create(
             @PathVariable Long userId,
-            @RequestBody ScheduleCreateRequest request
+            @Valid @RequestBody ScheduleCreateRequest request
     ) {
         return ResponseEntity.ok(scheduleService.create(userId, request));
     }
@@ -38,7 +39,7 @@ public class ScheduleController {
     @PutMapping("/users/{userId}/schedules/{scheduleId}")
     public ResponseEntity<ScheduleUpdateResponse> update(
             @PathVariable Long scheduleId,
-            @RequestBody ScheduleUpdateRequest request
+            @Valid @RequestBody ScheduleUpdateRequest request
     ) {
         return ResponseEntity.ok(scheduleService.update(scheduleId, request));
     }

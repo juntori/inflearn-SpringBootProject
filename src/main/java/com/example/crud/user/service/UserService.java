@@ -1,5 +1,6 @@
 package com.example.crud.user.service;
 
+import com.example.crud.global.exception.UserNotFoundException;
 import com.example.crud.user.dto.*;
 import com.example.crud.user.entity.User;
 import com.example.crud.user.repository.UserRepository;
@@ -40,7 +41,7 @@ public class UserService {
 
     public UserGetResponse getOne(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+                () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
         return new UserGetResponse(
                 user.getId(),
@@ -53,7 +54,7 @@ public class UserService {
 
     public UserUpdateResponse update(Long userId, UserUpdateRequest request) {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+                () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
 
         user.update(request.getName(), request.getEmail(), request.getPassword());
@@ -69,7 +70,7 @@ public class UserService {
     public void delete(Long userId) {
         boolean existence = userRepository.existsById(userId);
         if (!existence){
-            throw new IllegalArgumentException("존재하지 않는 회원입니다.");
+            throw new UserNotFoundException("존재하지 않는 회원입니다.");
         }
         userRepository.deleteById(userId);
     }
