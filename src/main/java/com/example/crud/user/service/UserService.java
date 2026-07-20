@@ -1,5 +1,6 @@
 package com.example.crud.user.service;
 
+import com.example.crud.global.config.PasswordEncoder;
 import com.example.crud.global.exception.DuplicateEmailException;
 import com.example.crud.global.exception.UserNotFoundException;
 import com.example.crud.user.dto.*;
@@ -7,6 +8,7 @@ import com.example.crud.user.entity.User;
 import com.example.crud.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -14,12 +16,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
+    @Transactional
     public UserCreateResponse create(UserCreateRequest request) {
         if (userRepository.existsByEmail(request.getEmail())){
             throw new DuplicateEmailException("이미 사용중인 이메일입니다.");
         }
-        User user = new User(request.getName(), request.getEmail(),request.getPassword());
+
+        //비밀번호 암호화
+        String encodedPassword =
+                passwordEncoder.encode(request.getPassword());
+
+        User user = new User(request.getName(), request.getEmail(),encodedPassword);
         userRepository.save(user);
         return new UserCreateResponse(
                 user.getId(),
@@ -30,6 +39,7 @@ public class UserService {
         );
     }
 
+    @Transactional(readOnly = true)
     public List<UserGetResponse> getAll() {
         List<User> users = userRepository.findAll();
         return users.stream().map(
@@ -43,6 +53,7 @@ public class UserService {
         ).toList();
     }
 
+    @Transactional(readOnly = true)
     public UserGetResponse getOne(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(
                 () -> new UserNotFoundException("존재하지 않는 회원입니다.")
@@ -56,12 +67,17 @@ public class UserService {
         );
     }
 
+    @Transactional
     public UserUpdateResponse update(Long userId, UserUpdateRequest request) {
         User user = userRepository.findById(userId).orElseThrow(
                 () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
 
-        user.update(request.getName(), request.getEmail(), request.getPassword());
+        //비밀번호 암호화
+        String encodedPassword =
+                passwordEncoder.encode(request.getPassword());
+
+        user.update(request.getName(), request.getEmail(), encodedPassword);
         return new UserUpdateResponse(
                 user.getId(),
                 user.getName(),
@@ -71,6 +87,7 @@ public class UserService {
         );
     }
 
+    @Transactional
     public void delete(Long userId) {
         boolean existence = userRepository.existsById(userId);
         if (!existence){
