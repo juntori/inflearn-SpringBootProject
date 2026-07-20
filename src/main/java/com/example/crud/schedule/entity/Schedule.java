@@ -1,6 +1,7 @@
 package com.example.crud.schedule.entity;
 
 import com.example.crud.global.BaseEntity;
+import com.example.crud.user.entity.User;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -14,18 +15,20 @@ public class Schedule extends BaseEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String name;
     private String title;
     private String content;
 
-    public Schedule(String name, String title, String content) {
-        this.name = name;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    public Schedule(String title, String content, User user) {
         this.title = title;
         this.content = content;
+        this.user = user;
     }
 
-    public void update(String name, String title, String content) {
-        this.name = name;
+    public void update(String title, String content) {
         this.title = title;
         this.content = content;
     }

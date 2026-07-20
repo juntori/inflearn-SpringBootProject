@@ -13,26 +13,29 @@ import java.util.List;
 public class ScheduleController {
     private final ScheduleService scheduleService;
 
-    @PostMapping("/schedules")
+    @PostMapping("/users/{userId}/schedules")
     public ResponseEntity<ScheduleCreateResponse> create(
+            @PathVariable Long userId,
             @RequestBody ScheduleCreateRequest request
     ) {
-        return ResponseEntity.ok(scheduleService.create(request));
+        return ResponseEntity.ok(scheduleService.create(userId, request));
     }
 
-    @GetMapping("/schedules")
-    public ResponseEntity<List<ScheduleGetResponse>> getAll(){
-        return ResponseEntity.ok(scheduleService.getAll());
+    @GetMapping("/users/{userId}/schedules")
+    public ResponseEntity<List<ScheduleGetResponse>> getAll(
+            @PathVariable Long userId
+    ){
+        return ResponseEntity.ok(scheduleService.getAll(userId));
     }
 
-    @GetMapping("/schedules/{scheduleId}")
+    @GetMapping("/users/{userId}/schedules/{scheduleId}")
     public ResponseEntity<ScheduleGetResponse> getOne(
             @PathVariable Long scheduleId
     ) {
         return ResponseEntity.ok(scheduleService.getOne(scheduleId));
     }
 
-    @PutMapping("/schedules/{scheduleId}")
+    @PutMapping("/users/{userId}/schedules/{scheduleId}")
     public ResponseEntity<ScheduleUpdateResponse> update(
             @PathVariable Long scheduleId,
             @RequestBody ScheduleUpdateRequest request
@@ -40,7 +43,7 @@ public class ScheduleController {
         return ResponseEntity.ok(scheduleService.update(scheduleId, request));
     }
 
-    @DeleteMapping("/schedules/{scheduleId}")
+    @DeleteMapping("/users/{userId}/schedules/{scheduleId}")
     public void delete(@PathVariable Long scheduleId){
         scheduleService.delete(scheduleId);
     }

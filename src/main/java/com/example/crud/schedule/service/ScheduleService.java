@@ -3,8 +3,11 @@ package com.example.crud.schedule.service;
 import com.example.crud.schedule.dto.*;
 import com.example.crud.schedule.entity.Schedule;
 import com.example.crud.schedule.repository.ScheduleRepository;
+import com.example.crud.user.entity.User;
+import com.example.crud.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,13 +16,17 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
+    private final UserRepository userRepository;
 
-    public ScheduleCreateResponse create(ScheduleCreateRequest request) {
-        Schedule schedule = new Schedule(request.getName(), request.getTitle(), request.getContent());
+    @Transactional
+    public ScheduleCreateResponse create(Long userId, ScheduleCreateRequest request) {
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+        );
+        Schedule schedule = new Schedule(request.getTitle(), request.getContent(), user);
         scheduleRepository.save(schedule);
         return new ScheduleCreateResponse(
                 schedule.getId(),
-                schedule.getName(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getCreatedAt(),
@@ -27,12 +34,16 @@ public class ScheduleService {
         );
     }
 
-    public List<ScheduleGetResponse> getAll() {
-        List<Schedule> schedules = scheduleRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<ScheduleGetResponse> getAll(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
+        );
+
+        List<Schedule> schedules = scheduleRepository.findAllByUser(user);
         return schedules.stream().map(
                 schedule -> new ScheduleGetResponse(
                         schedule.getId(),
-                        schedule.getName(),
                         schedule.getTitle(),
                         schedule.getContent(),
                         schedule.getCreatedAt(),
@@ -40,13 +51,13 @@ public class ScheduleService {
                 )).toList();
     }
 
+    @Transactional(readOnly = true)
     public ScheduleGetResponse getOne(Long scheduleId) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
                 () -> new IllegalArgumentException("없는 일정입니다")
         );
         return new ScheduleGetResponse(
                 schedule.getId(),
-                schedule.getName(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getCreatedAt(),
@@ -54,14 +65,14 @@ public class ScheduleService {
         );
     }
 
+    @Transactional
     public ScheduleUpdateResponse update(Long scheduleId, ScheduleUpdateRequest request) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
                 () -> new IllegalArgumentException("없는 일정입니다.")
         );
-        schedule.update(request.getName(), request.getTitle(), request.getContent());
+        schedule.update(request.getTitle(), request.getContent());
         return new ScheduleUpdateResponse(
                 schedule.getId(),
-                schedule.getName(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getCreatedAt(),
@@ -69,6 +80,7 @@ public class ScheduleService {
         );
     }
 
+    @Transactional
     public void delete(Long scheduleId) {
         boolean existence = scheduleRepository.existsById(scheduleId);
         if (!existence){
