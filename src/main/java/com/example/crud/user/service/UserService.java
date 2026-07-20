@@ -1,5 +1,6 @@
 package com.example.crud.user.service;
 
+import com.example.crud.global.exception.DuplicateEmailException;
 import com.example.crud.global.exception.UserNotFoundException;
 import com.example.crud.user.dto.*;
 import com.example.crud.user.entity.User;
@@ -15,6 +16,9 @@ public class UserService {
     private final UserRepository userRepository;
 
     public UserCreateResponse create(UserCreateRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())){
+            throw new DuplicateEmailException("이미 사용중인 이메일입니다.");
+        }
         User user = new User(request.getName(), request.getEmail(),request.getPassword());
         userRepository.save(user);
         return new UserCreateResponse(
