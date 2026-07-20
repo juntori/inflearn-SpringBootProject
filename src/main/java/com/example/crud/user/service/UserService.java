@@ -14,7 +14,7 @@ public class UserService {
     private final UserRepository userRepository;
 
     public UserCreateResponse create(UserCreateRequest request) {
-        User user = new User(request.getName(), request.getEmail());
+        User user = new User(request.getName(), request.getEmail(),request.getPassword());
         userRepository.save(user);
         return new UserCreateResponse(
                 user.getId(),
@@ -56,7 +56,7 @@ public class UserService {
                 () -> new IllegalArgumentException("존재하지 않는 회원입니다.")
         );
 
-        user.update(request.getName(), request.getEmail());
+        user.update(request.getName(), request.getEmail(), request.getPassword());
         return new UserUpdateResponse(
                 user.getId(),
                 user.getName(),
