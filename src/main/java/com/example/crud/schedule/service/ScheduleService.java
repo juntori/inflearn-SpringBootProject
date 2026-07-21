@@ -1,5 +1,6 @@
 package com.example.crud.schedule.service;
 
+import com.example.crud.comment.repository.CommentRepository;
 import com.example.crud.global.exception.ScheduleNotFoundException;
 import com.example.crud.global.exception.UserNotFoundException;
 import com.example.crud.schedule.dto.*;
@@ -8,6 +9,8 @@ import com.example.crud.schedule.repository.ScheduleRepository;
 import com.example.crud.user.entity.User;
 import com.example.crud.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,7 @@ import java.util.List;
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
 
     @Transactional
     public ScheduleCreateResponse create(Long userId, ScheduleCreateRequest request) {
@@ -37,20 +41,22 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<ScheduleGetResponse> getAll(Long userId) {
+    public Page<ScheduleGetResponse> getAll(Long userId, Pageable pageable) {
         User user = userRepository.findById(userId).orElseThrow(
                 () -> new UserNotFoundException("존재하지 않는 회원입니다.")
         );
 
-        List<Schedule> schedules = scheduleRepository.findAllByUser(user);
-        return schedules.stream().map(
+        Page<Schedule> schedules = scheduleRepository.findAllByUser(user, pageable);
+        return schedules.map(
                 schedule -> new ScheduleGetResponse(
                         schedule.getId(),
                         schedule.getTitle(),
                         schedule.getContent(),
+                        commentRepository.countByScheduleId(schedule.getId()),
                         schedule.getCreatedAt(),
-                        schedule.getModifiedAt()
-                )).toList();
+                        schedule.getModifiedAt(),
+                        schedule.getUser().getName()
+                ));
     }
 
     @Transactional(readOnly = true)
@@ -62,8 +68,10 @@ public class ScheduleService {
                 schedule.getId(),
                 schedule.getTitle(),
                 schedule.getContent(),
+                commentRepository.countByScheduleId(schedule.getId()),
                 schedule.getCreatedAt(),
-                schedule.getModifiedAt()
+                schedule.getModifiedAt(),
+                schedule.getUser().getName()
         );
     }
 

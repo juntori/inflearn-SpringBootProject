@@ -4,6 +4,10 @@ import com.example.crud.schedule.dto.*;
 import com.example.crud.schedule.service.ScheduleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,10 +27,11 @@ public class ScheduleController {
     }
 
     @GetMapping("/users/{userId}/schedules")
-    public ResponseEntity<List<ScheduleGetResponse>> getAll(
-            @PathVariable Long userId
+    public ResponseEntity<Page<ScheduleGetResponse>> getAll(
+            @PathVariable Long userId,
+            @PageableDefault(size = 10, sort = "createdAt",direction = Sort.Direction.DESC) Pageable pageable
     ){
-        return ResponseEntity.ok(scheduleService.getAll(userId));
+        return ResponseEntity.ok(scheduleService.getAll(userId, pageable));
     }
 
     @GetMapping("/users/{userId}/schedules/{scheduleId}")

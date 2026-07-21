@@ -9,14 +9,18 @@ public class ScheduleGetResponse {
     private final Long id;
     private final String title;
     private final String content;
+    private final Long commentCount;
     private final LocalDateTime createdAt;
     private final LocalDateTime modifiedAt;
+    private final String username;
 
-    public ScheduleGetResponse(Long id, String title, String content, LocalDateTime createdAt, LocalDateTime modifiedAt) {
+    public ScheduleGetResponse(Long id, String title, String content, Long commentCount, LocalDateTime createdAt, LocalDateTime modifiedAt, String username) {
         this.id = id;
         this.title = title;
         this.content = content;
+        this.commentCount = commentCount;
         this.createdAt = createdAt;
         this.modifiedAt = modifiedAt;
+        this.username = username;
     }
 }
